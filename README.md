@@ -2,11 +2,11 @@
 
 AI investigation layer for a SCADA dashboard. This prototype runs on one PC. Detection modules are read-only. The eight Milestone 2 ADRs are accepted in `docs/ADRS.md`.
 
-# Schneider Electric · AVEVA — Data Center Monitoring Dashboard
+# Data Center Monitoring Dashboard
 
 Professional SCADA-style dashboard for monitoring a 4-server data center fleet. Live KPIs come from **SQL Server Express** (IT System Performance dataset playback). The UI is a dark mission-control layout with TOP LEVEL MANAGEMENT, live PLC-style charts, alarms, AI recommendations, workbench compare, and PDF/CSV reports.
 
-**Repo:** [mariamsalem1/SCADA_PROJECT](https://github.com/mariamsalem1/SCADA_PROJECT)
+
 
 ## Features
 
