@@ -771,6 +771,24 @@ def servers_in(text: str) -> set[int]:
 SUMMARY_WORDS = {"summarize", "summarise", "summary", "tldr", "shorten", "shorter", "recap", "brief"}
 
 
+NO_ACCESS = "You have no access to ask about this point."
+
+
+def access_denial(message: str) -> str | None:
+    """The assistant may read the dashboard. It may not be asked to control equipment."""
+    text = message.lower()
+    words = tokens(message)
+    if words & {"setpoint", "setpoints"}:
+        return NO_ACCESS
+    if any(phrase in text for phrase in ("turn off", "turn on", "shut down", "power off", "power on")):
+        return NO_ACCESS
+    if words & {"stop", "toggle", "shutdown", "restart"} and words & {"server", "servers", "equipment", "alarm", "alarms"}:
+        return NO_ACCESS
+    if "acknowledge" in words and words & {"alarm", "alarms"}:
+        return NO_ACCESS
+    return None
+
+
 def wants_summary(message: str) -> bool:
     lowered = message.lower()
     if "in short" in lowered or "too long" in lowered or "sum up" in lowered:
@@ -871,6 +889,9 @@ def _section(facts: list[dict], section: str, server: int | None = None) -> list
 
 
 def answer_from_facts(message: str, facts: list[dict]) -> str:
+    denied = access_denial(message)
+    if denied:
+        return denied
     raw, expanded = expand_query(message)
     if raw & {"help", "commands"} or "what can you" in message.lower():
         return (
@@ -1108,6 +1129,9 @@ def gemini_reply(message: str, facts: list[dict], previous: str, live_text: str 
 
 
 def build_reply(message: str, previous: str = "") -> dict:
+    denied = access_denial(message)
+    if denied:
+        return {"reply": denied, "dashboard_online": True, "engine": "rules"}
     if wants_summary(message):
         wording = gemini_reply(message, [], previous)
         if wording:

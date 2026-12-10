@@ -1651,15 +1651,64 @@ canvas.spark{ width:100%; height:28px; display:block; }
 .chat-sidebar-actions{ display:flex; align-items:center; gap:8px; }
 .chat-sidebar-head b{ font-family:var(--font-display); font-size:14px; }
 .chat-sidebar iframe{ flex:1; width:100%; border:0; background:#0c1218; }
-.vision-layout{ display:grid; grid-template-columns:minmax(280px, 1.2fr) minmax(240px, .8fr); gap:16px; }
-.vision-frame{
-  width:100%; min-height:280px; background:#070b14; border-radius:12px; object-fit:contain;
+#view-vision{ padding-bottom:72px; }
+.vision-layout{
+  display:grid; grid-template-columns:minmax(320px, 1.4fr) minmax(260px, .72fr);
+  gap:16px; align-items:start;
 }
-.vision-offline{ color:var(--text-faint); margin-top:10px; }
-.vision-stat{ margin-bottom:12px; }
-.vision-stat .lbl{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint); }
-.vision-stat .val{ font-size:18px; font-weight:700; margin-top:4px; }
-@media (max-width:900px){ .vision-layout{ grid-template-columns:1fr; } }
+.vision-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.vision-head h3{ margin:0; }
+.vision-pill{
+  display:inline-flex; align-items:center; gap:8px; flex:none;
+  font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  padding:6px 10px; border-radius:99px; border:1px solid var(--border);
+  color:var(--text-dim); background:var(--panel-2);
+}
+.vision-pill .dot{ width:8px; height:8px; border-radius:50%; background:currentColor; }
+.vision-pill.ok{ color:var(--ok); border-color:color-mix(in srgb, var(--ok) 40%, transparent); background:var(--ok-soft); }
+.vision-pill.crit{ color:var(--crit); border-color:color-mix(in srgb, var(--crit) 40%, transparent); background:var(--crit-soft); }
+.vision-stage{
+  position:relative; min-height:420px; border-radius:16px; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  background:#070b14; border:1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04), 0 24px 50px -28px rgba(0,0,0,.7);
+}
+.vision-frame{ width:100%; height:100%; max-height:520px; object-fit:contain; display:block; }
+.vision-offline{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; text-align:center; padding:28px;
+}
+.vision-offline[hidden]{ display:none; }
+.vision-offline strong{ font-family:var(--font-display); font-size:22px; font-weight:600; letter-spacing:-.02em; }
+.vision-offline span{ max-width:280px; color:var(--text-dim); font-size:13px; line-height:1.5; }
+.vision-side{ display:flex; flex-direction:column; gap:12px; }
+.vision-card{
+  background:var(--panel); border:var(--frame); border-left:3px solid var(--text-faint);
+  border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:16px 18px;
+  backdrop-filter:blur(14px) saturate(1.2);
+}
+.vision-card .lbl{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); font-weight:700; }
+.vision-card .val{ margin-top:8px; font-family:var(--font-display); font-size:26px; font-weight:600; letter-spacing:-.02em; line-height:1.1; }
+.vision-card .sub{ margin-top:8px; color:var(--text-dim); font-size:13px; line-height:1.45; min-height:1.45em; }
+.vision-card.ok{ border-left-color:var(--ok); } .vision-card.ok .val{ color:var(--ok); }
+.vision-card.crit{ border-left-color:var(--crit); } .vision-card.crit .val{ color:var(--crit); }
+.vision-card.info{ border-left-color:var(--accent); } .vision-card.info .val{ color:var(--accent); }
+.vision-card.wait{ border-left-color:var(--warn); } .vision-card.wait .val{ color:var(--warn); }
+.vision-guide ol{ list-style:none; display:flex; flex-direction:column; gap:8px; }
+.vision-guide li{
+  display:flex; flex-direction:column; gap:2px; padding:12px 14px; border-radius:10px;
+  background:var(--panel-2); border:1px solid var(--border-soft);
+}
+.vision-guide b{ font-size:13.5px; font-weight:600; }
+.vision-guide li span, .vision-guide p{ color:var(--text-dim); font-size:12.5px; line-height:1.45; }
+.vision-guide p{ margin-top:12px; }
+@media (max-width:900px){
+  .vision-layout{ grid-template-columns:1fr; }
+  .vision-stage{ min-height:260px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .vision-pill .dot{ box-shadow:none; }
+}
 .ai-q{
   display:block; width:100%; text-align:left; margin-bottom:7px;
   padding:8px 10px; border-radius:var(--radius-sm); border:1px solid var(--border);
@@ -2386,18 +2435,38 @@ canvas.spark{ width:100%; height:28px; display:block; }
     <!-- ===== FACE AND GESTURES ===== -->
     <section class="view" id="view-vision">
       <div class="vision-layout">
-        <div class="panel">
-          <h3><span class="ic">◉</span> Camera <span class="hint">from the VisionHMI app on port 8002</span></h3>
-          <img id="visionFrame" class="vision-frame" alt="Face and gesture camera" hidden />
-          <p class="vision-offline" id="visionOffline">Vision app is not running. Start it with <b>.venv\Scripts\python vision_web.py</b> inside SCADAPROJECT.</p>
-        </div>
-        <div class="panel">
-          <h3><span class="ic">◉</span> Recognition</h3>
-          <div class="vision-stat"><div class="lbl">Access</div><div class="val" id="visionLock">Waiting</div></div>
-          <div class="vision-stat"><div class="lbl">Operator</div><div class="val" id="visionUser">—</div></div>
-          <div class="vision-stat"><div class="lbl">Gesture</div><div class="val" id="visionGesture">—</div></div>
-          <div class="vision-stat"><div class="lbl">Simulated section</div><div class="val" id="visionSection">—</div></div>
-          <p class="note">Raise your open hand to scroll this page up. Lower it to scroll down. Gestures do not start or stop the data-center servers.</p>
+        <article class="panel vision-feed">
+          <div class="vision-head">
+            <h3><span class="ic">◉</span> Live camera</h3>
+            <span class="vision-pill wait" id="visionFeed"><span class="dot"></span><span id="visionFeedText">Waiting</span></span>
+          </div>
+          <div class="vision-stage">
+            <img id="visionFrame" class="vision-frame" alt="Face and gesture camera" hidden />
+            <div class="vision-offline" id="visionOffline">
+              <strong id="visionOfflineTitle">Camera offline</strong>
+              <span id="visionOfflineText">The face service is not answering on this computer.</span>
+            </div>
+          </div>
+        </article>
+        <div class="vision-side">
+          <article class="vision-card wait" id="visionAccess">
+            <div class="lbl">Access</div>
+            <div class="val" id="visionLock">Waiting</div>
+            <div class="sub" id="visionUser">No face yet</div>
+          </article>
+          <article class="vision-card" id="visionGestureCard">
+            <div class="lbl">Gesture</div>
+            <div class="val" id="visionGesture">No hand</div>
+            <div class="sub" id="visionSection">Hand scroll is ready on this page</div>
+          </article>
+          <article class="panel vision-guide">
+            <h3>Hand controls</h3>
+            <ol>
+              <li><b>Open hand, move up</b><span>Scroll this page up</span></li>
+              <li><b>Open hand, move down</b><span>Scroll this page down</span></li>
+            </ol>
+            <p>These gestures only move the page. They do not start or stop servers.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -2525,7 +2594,7 @@ const viewTitles = {
   wbmon: ["Workbench Monitor", "ServerMonitoringHistory column charts · refresh every 45s"],
   report: ["Report Builder", "Filter, preview and export PDF or CSV reports"],
   alarms: ["Alarm Summary", "Most recent alarm and recovery events"],
-  vision: ["Face and gestures", "Camera authorization and hand gestures from the VisionHMI prototype"],
+  vision: ["Face and gestures", "Live camera, operator access, and hand scroll"],
 };
 
 function showView(view, serverNum){
@@ -5357,29 +5426,80 @@ const VISION_ORIGIN = "http://127.0.0.1:8002";
 let lastScrollMs = null;
 let scrollReady = false;
 
+function prettyVision(value){
+  const text = String(value || "").replaceAll("_", " ").trim();
+  if (!text) return "—";
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+function setVisionTone(id, tone){
+  const card = document.getElementById(id);
+  if (!card) return;
+  card.classList.remove("ok", "crit", "info", "wait");
+  if (tone) card.classList.add(tone);
+}
+function setVisionFeed(tone, label){
+  const pill = document.getElementById("visionFeed");
+  const text = document.getElementById("visionFeedText");
+  if (pill){
+    pill.classList.remove("ok", "crit", "wait");
+    if (tone) pill.classList.add(tone);
+  }
+  if (text) text.textContent = label;
+}
+function setVisionOffline(title, detail, visible){
+  const box = document.getElementById("visionOffline");
+  const heading = document.getElementById("visionOfflineTitle");
+  const copy = document.getElementById("visionOfflineText");
+  if (heading) heading.textContent = title;
+  if (copy) copy.textContent = detail;
+  if (box) box.hidden = !visible;
+}
 function paintVision(data){
   const frame = document.getElementById("visionFrame");
-  const offline = document.getElementById("visionOffline");
   const lockEl = document.getElementById("visionLock");
   const userEl = document.getElementById("visionUser");
   const gestureEl = document.getElementById("visionGesture");
   const sectionEl = document.getElementById("visionSection");
-  offline.hidden = true;
   if (data.has_frame){
     frame.hidden = false;
     frame.src = VISION_ORIGIN + "/frame.jpg?t=" + Date.now();
+    setVisionOffline("", "", false);
+    setVisionFeed(data.camera_ok === false ? "crit" : "ok", data.camera_ok === false ? "No picture" : "Live");
   } else {
     frame.hidden = true;
+    setVisionOffline("Waiting for a picture", "The camera service is up. The first frame has not arrived.", true);
+    setVisionFeed("wait", "Waiting");
   }
-  lockEl.textContent = data.locked ? "Locked" : "Recognized";
   const user = data.user;
-  userEl.textContent = user ? `${user.name} · ${user.role || "operator"}` : (data.reason || "No face");
-  const gesture = data.gesture || "no hand";
-  const scroll = data.scroll === "scroll_up" || data.scroll === "scroll_down" ? String(data.scroll).replaceAll("_", " ") : "";
-  gestureEl.textContent = scroll ? `${gesture} → ${scroll}` : gesture;
-  const bits = [data.section, data.armed ? "interaction active" : ""];
-  if (data.alarm_count != null) bits.push(`${data.alarm_count} simulated alarms`);
-  sectionEl.textContent = bits.filter(Boolean).join(" · ") || "Hand scroll is active on this page";
+  const granted = data.locked === false && !!user;
+  const reason = data.reason || "";
+  if (granted){
+    lockEl.textContent = "Access granted";
+    setVisionTone("visionAccess", "ok");
+    userEl.textContent = `${user.name} · ${user.role || "Operator"}`;
+  } else if (reason === "Not alone"){
+    lockEl.textContent = "Not alone";
+    setVisionTone("visionAccess", "crit");
+    userEl.textContent = "Stand so only you are in view.";
+  } else if (reason === "Checking"){
+    lockEl.textContent = "Checking";
+    setVisionTone("visionAccess", "info");
+    userEl.textContent = "Looking for you alone.";
+  } else if (data.camera_ok){
+    lockEl.textContent = "Access denied";
+    setVisionTone("visionAccess", "crit");
+    userEl.textContent = reason || "No face";
+  } else {
+    lockEl.textContent = "Waiting";
+    setVisionTone("visionAccess", "wait");
+    userEl.textContent = "No face yet";
+  }
+  const scrolling = data.scroll === "scroll_up" || data.scroll === "scroll_down";
+  gestureEl.textContent = scrolling ? prettyVision(data.scroll) : prettyVision(data.gesture || "no hand");
+  setVisionTone("visionGestureCard", scrolling ? "info" : "");
+  sectionEl.textContent = scrolling
+    ? "This page is moving. Servers stay unchanged."
+    : "Raise an open hand to scroll. Servers stay unchanged.";
 }
 
 function applyHandScroll(data){
@@ -5411,14 +5531,15 @@ async function pollGestureScroll(){
   }catch(e){
     if (!onVision) return;
     const frame = document.getElementById("visionFrame");
-    const offline = document.getElementById("visionOffline");
     frame.hidden = true;
-    offline.hidden = false;
-    offline.textContent = "Vision app is not running. Start it with .venv\\Scripts\\python vision_web.py inside SCADAPROJECT.";
+    setVisionOffline("Camera offline", "The face service is not answering on this computer.", true);
+    setVisionFeed("crit", "Offline");
     document.getElementById("visionLock").textContent = "Offline";
-    document.getElementById("visionUser").textContent = "—";
-    document.getElementById("visionGesture").textContent = "—";
-    document.getElementById("visionSection").textContent = "—";
+    setVisionTone("visionAccess", "crit");
+    document.getElementById("visionUser").textContent = "Start the camera service, then return to this tab.";
+    document.getElementById("visionGesture").textContent = "No hand";
+    setVisionTone("visionGestureCard", "");
+    document.getElementById("visionSection").textContent = "Hand scroll is ready when the camera is live.";
   }
 }
 visionTimer = setInterval(pollGestureScroll, 300);

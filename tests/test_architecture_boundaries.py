@@ -7,7 +7,7 @@ import unittest
 from access.audit import entries, record
 from access.auth import authenticate, role_for_name
 from access.email_mfa import MARIAM_EMAIL, issue_email_code, verify_email_code
-from chatbot_server import answer_from_facts
+from chatbot_server import access_denial, answer_from_facts
 from access.control_gate import authorize_control
 from evidence.envelope import accept
 from evidence.hub import HUB, EventHub
@@ -147,6 +147,11 @@ class BoundaryTests(unittest.TestCase):
         reply = answer_from_facts("what is your recommendations?", facts)
         self.assertIn("Action: Review workload growth", reply)
         self.assertNotIn("Severe risk summary", reply)
+
+    def test_control_questions_are_refused(self) -> None:
+        self.assertEqual(access_denial("Stop server 1"), "You have no access to ask about this point.")
+        self.assertEqual(access_denial("Change the temperature setpoint"), "You have no access to ask about this point.")
+        self.assertIsNone(access_denial("Which server has the highest CPU?"))
 
     def test_active_alarm_question_returns_only_active_alarms(self) -> None:
         facts = [

@@ -107,6 +107,15 @@ input:focus{ outline:2px solid rgba(46,230,200,.45); border-color:transparent; }
 .face-msg{ margin-top:16px; font-weight:700; font-size:18px; }
 .face-msg.granted{ color:var(--ok); }
 .face-msg.denied{ color:var(--crit); }
+.face-msg.checking{ color:var(--teal); }
+.retry{
+  margin-top:18px; width:min(100%, 340px);
+  border:1px solid var(--teal); background:transparent; color:var(--teal);
+  font-weight:700; border-radius:10px; padding:12px 16px; font-size:15px; cursor:pointer;
+}
+.retry:hover{ background:rgba(46,230,200,.12); }
+.retry:focus-visible{ outline:2px solid var(--teal); outline-offset:3px; }
+.retry:disabled{ opacity:.45; cursor:not-allowed; }
 .face-role{ margin-top:6px; font-weight:700; font-size:16px; min-height:1.2em; color:var(--text); }
 .face-name{ margin-top:2px; color:var(--muted); min-height:1.2em; font-size:14px; }
 @media (max-width:860px){
@@ -152,6 +161,7 @@ input:focus{ outline:2px solid rgba(46,230,200,.45); border-color:transparent; }
     <p id="loginFaceMsg" class="face-msg denied">Access denied</p>
     <p id="loginFaceRole" class="face-role"></p>
     <p id="loginFaceName" class="face-name"></p>
+    <button type="button" id="loginRetry" class="retry">Try again</button>
   </section>
 </main>
 <script>
@@ -166,6 +176,7 @@ input:focus{ outline:2px solid rgba(46,230,200,.45); border-color:transparent; }
   const faceMsg = document.getElementById("loginFaceMsg");
   const faceRole = document.getElementById("loginFaceRole");
   const faceName = document.getElementById("loginFaceName");
+  const retry = document.getElementById("loginRetry");
   const fallbackBox = document.getElementById("fallbackBox");
   const fallbackInput = document.getElementById("loginFallback");
   const VISION = "http://127.0.0.1:8002";
@@ -174,18 +185,32 @@ input:focus{ outline:2px solid rgba(46,230,200,.45); border-color:transparent; }
   let cameraDown = false;
   let fallbackOk = false;
   let checkTimer = null;
+  let retryTimer = null;
   let roster = [];
 
   function refreshSubmit() {
     const secondFactor = faceGranted || (cameraDown && fallbackOk);
     submit.disabled = !(passwordOk && secondFactor);
   }
-  function setFace(granted, name, role) {
+  function setFace(granted, name, role, reason) {
     faceGranted = granted;
-    faceMsg.textContent = granted ? "Access granted" : "Access denied";
-    faceMsg.className = "face-msg " + (granted ? "granted" : "denied");
+    let message = "Access denied";
+    let tone = "denied";
+    let hint = "";
+    if (granted) {
+      message = "Access granted";
+      tone = "granted";
+    } else if (reason === "Not alone") {
+      hint = "Someone else is in view. Stand alone, then try again.";
+    } else if (reason === "Checking") {
+      message = "Checking";
+      tone = "checking";
+      hint = "Looking for you alone.";
+    }
+    faceMsg.textContent = message;
+    faceMsg.className = "face-msg " + tone;
     faceRole.textContent = granted && role ? role : "";
-    faceName.textContent = granted && name ? name : "";
+    faceName.textContent = granted && name ? name : hint;
     refreshSubmit();
   }
   function rosterMatch(user) {
@@ -287,7 +312,7 @@ input:focus{ outline:2px solid rgba(46,230,200,.45); border-color:transparent; }
       const user = data.user;
       const granted = data.locked === false && !!user;
       const match = granted ? rosterMatch(user) : null;
-      setFace(granted, match ? match.name : (user ? user.name : ""), match ? match.role : "");
+      setFace(granted, match ? match.name : (user ? user.name : ""), match ? match.role : "", data.reason || "");
       if (data.has_frame) {
         frame.hidden = false;
         camEmpty.hidden = true;
@@ -297,7 +322,7 @@ input:focus{ outline:2px solid rgba(46,230,200,.45); border-color:transparent; }
       fallbackBox.hidden = true;
       fallbackOk = false;
     } catch (err) {
-      setFace(false, "", "");
+      setFace(false, "", "", "");
       frame.hidden = true;
       camEmpty.hidden = false;
       camEmpty.textContent = "Camera waiting";
@@ -307,6 +332,23 @@ input:focus{ outline:2px solid rgba(46,230,200,.45); border-color:transparent; }
     setTimeout(pollCamera, 500);
   }
 
+  async function tryAgain() {
+    retry.disabled = true;
+    retry.textContent = "Checking…";
+    setFace(false, "", "", "Checking");
+    try {
+      const res = await fetch(VISION + "/recheck", { method: "POST" });
+      if (!res.ok) throw new Error("recheck");
+    } catch (err) {
+      faceName.textContent = "Camera did not answer. Try again.";
+    }
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => {
+      retry.disabled = false;
+      retry.textContent = "Try again";
+    }, 1200);
+  }
+  retry.addEventListener("click", tryAgain);
   userInput.addEventListener("input", scheduleCheck);
   passInput.addEventListener("input", scheduleCheck);
   fallbackInput.addEventListener("input", () => {
