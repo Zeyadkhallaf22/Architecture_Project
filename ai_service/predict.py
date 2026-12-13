@@ -15,7 +15,7 @@ from typing import Any
 import joblib
 import pandas as pd
 
-from ai_service.database import load_current_state
+from ai_service.sql_history import load_current_state
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_CANDIDATES = (
@@ -30,6 +30,13 @@ SCALER_CANDIDATES = (
     ROOT / "ai_service" / "scaler.pkl",
     Path("scaler.pkl"),
 )
+
+def _number(row: Any, column: str) -> float:
+    value = row[column]
+    if isinstance(value, pd.Series):
+        value = value.iloc[0]
+    return float(value)
+
 
 FEATURES = [
     "CPU_Percent",
@@ -163,12 +170,12 @@ def predict_servers(state_override: dict[str, Any] | None = None) -> dict[str, A
         input_df = pd.DataFrame([server[FEATURES]])
         scaled = _scaler.transform(input_df)
         future_cpu = float(_model.predict(scaled)[0])
-        temp = float(server["Temperature_C"])
+        temp = _number(server, "Temperature_C")
         risk = calculate_risk(future_cpu, temp)
         results.append(
             {
-                "server": int(server["ServerNumber"]),
-                "current_cpu": round(float(server["CPU_Percent"]), 2),
+                "server": int(_number(server, "ServerNumber")),
+                "current_cpu": round(_number(server, "CPU_Percent"), 2),
                 "predicted_cpu": round(future_cpu, 2),
                 "temperature": round(temp, 2),
                 "risk": risk,

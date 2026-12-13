@@ -1,3 +1,3 @@
-"""Module: label carried with every replayed reading."""
+"""Previous import path. The replay label lives in eda.broker.schema."""
 
-QUALITY_REPLAYED = "replayed"
+from eda.broker.schema import QUALITY_REPLAYED  # noqa: F401

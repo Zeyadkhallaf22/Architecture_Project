@@ -1,1 +1,1 @@
-"""Application and access package. Sign-in and the control gate live here."""
+"""Previous package path. The code lives in business_logic.access."""

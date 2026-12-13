@@ -1,1 +1,1 @@
-"""Evidence package. Event records and the replay label. No control path."""
+"""Previous package path. The broker lives in eda.broker."""

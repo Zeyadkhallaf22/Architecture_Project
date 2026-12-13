@@ -1,1 +1,1 @@
-"""Intelligence layer. Detection modules are read-only."""
+"""Previous package path. The consumer lives in eda.consumer."""

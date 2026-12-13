@@ -47,13 +47,15 @@ class ConformanceTests(unittest.TestCase):
         violations: list[str] = []
         for package in PACKAGES:
             banned = FORBIDDEN_IMPORTS[package]
+            prefix = package.replace("\\", "/").replace("/", ".")
             for path in (BACKEND / package).rglob("*.py"):
                 module = _module_name(path)
-                if not module.startswith(package):
+                if module != prefix and not module.startswith(prefix + "."):
                     continue
                 for imported in _imports(path):
-                    root = imported.split(".")[0]
-                    if root in banned:
+                    if imported == prefix or imported.startswith(prefix + "."):
+                        continue
+                    if any(imported == name or imported.startswith(name + ".") for name in banned):
                         violations.append(f"{path.name} imports {imported}")
         self.assertEqual(violations, [])
 

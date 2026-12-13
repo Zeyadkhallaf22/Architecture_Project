@@ -733,7 +733,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     def send_dashboard_html(self, requested_path):
         if requested_path in ('/', ''):
-            page = ROOT / "frontend" / "index.html"
+            page = ROOT / "presentation" / "frontend" / "index.html"
         else:
             page = ROOT / requested_path.lstrip('/')
         

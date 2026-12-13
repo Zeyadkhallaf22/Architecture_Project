@@ -42,6 +42,8 @@ from evidence.rabbit import RabbitBroker
 from ingestion.it_dataset import publish_server_sample
 from intelligence.ids import findings as ids_findings
 from intelligence.ids import install as install_ids
+from data_access.sql_server import open_connection
+from database.catalog import connection_string
 
 try:
     from flask import Flask, jsonify
@@ -115,12 +117,7 @@ POLL_SECONDS = 1.0
 LIVE_DATASET_STEP_SECONDS = 45.0
 DATA_SOURCE_MODE = "IT_SYSTEM_DATASET_LIVE"  # not InTouch
 
-CONNECTION_STRING = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=MARIAM\\MSSQLSERVER03;"
-    "DATABASE=DataCenterKPI;"
-    "Trusted_Connection=yes;"
-)
+CONNECTION_STRING = connection_string()
 
 ROOT = Path(__file__).resolve().parent
 ASSETS_DIR = ROOT / "assets"
@@ -267,7 +264,7 @@ def clamp(value: float, minimum: float, maximum: float) -> float:
 
 
 def get_connection() -> pyodbc.Connection:
-    return pyodbc.connect(CONNECTION_STRING, timeout=10)
+    return open_connection()
 
 
 def table_exists(cursor: pyodbc.Cursor, table_name: str) -> bool:
@@ -4479,7 +4476,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     def send_dashboard_html(self, requested_path: str) -> None:
         name = "index.html" if requested_path in {"", "/"} else Path(requested_path).name
-        page = ROOT / "frontend" / name
+        page = ROOT / "presentation" / "frontend" / name
         if name != Path(name).name or not page.is_file() or page.suffix.lower() != ".html":
             self.send_error(HTTPStatus.NOT_FOUND)
             return
@@ -4759,7 +4756,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             return
 
         if request.path == "/dashboard-client.js":
-            script = ROOT / "frontend" / "dashboard-client.js"
+            script = ROOT / "presentation" / "frontend" / "dashboard-client.js"
             if not script.is_file():
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return

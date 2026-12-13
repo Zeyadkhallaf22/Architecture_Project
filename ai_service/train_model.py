@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score
 
-from database import load_training_data
+from sql_history import load_training_data
 
 
 # =====================================

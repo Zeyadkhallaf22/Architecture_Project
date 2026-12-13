@@ -1,1 +1,1 @@
-"""Ingestion adapters package. One-way read of replayed data. No control path."""
+"""Previous package path. The producer lives in eda.producer."""
