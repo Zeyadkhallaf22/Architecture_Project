@@ -2,5 +2,5 @@
   "venvPath": ".",
   "venv": "venv32",
   "extraPaths": ["ai_service"],
-  "include": ["ai_service", "server2.py", "chatbot_server.py", "access", "business_logic", "data_access", "database", "eda", "evidence", "ingestion", "intelligence", "presentation"]
+  "include": ["ai_service", "server2.py", "chatbot_server.py", "access", "business_logic", "data_access", "database", "eda", "evidence", "ingestion", "intelligence", "investigation", "presentation"]
 }

@@ -26,9 +26,11 @@ COMPONENTS: list[tuple[str, str, str]] = [
     ("Replay label", "module", "eda/broker/schema.py"),
     ("Event consumer", "package", "eda/consumer"),
     ("Detection modules", "package", "eda/consumer"),
-    ("Correlation and evidence backend", "service", "server2.py"),
-    ("Explanation and assistant", "service", "chatbot_server.py"),
-    ("Gesture client", "service", "SCADAPROJECT/vision_web.py"),
+    ("Investigation", "package", "investigation"),
+    ("Read-only assistant", "service", "investigation/assistant.py"),
+    ("Dashboard", "service", "presentation/dashboard.py"),
+    ("Face recognition", "service", "business_logic/access/face_service.py"),
+    ("Gesture navigation", "service", "SCADAPROJECT/vision_web.py"),
 ]
 
 # package folder -> dotted import names it must not use
@@ -37,10 +39,11 @@ FORBIDDEN_IMPORTS: dict[str, set[str]] = {
     "business_logic": {"eda", "evidence", "ingestion"},
     "eda/producer": {"business_logic", "access", "eda.consumer", "intelligence"},
     "eda/consumer": {"business_logic", "access"},
+    "investigation": {"business_logic", "access"},
 }
 
 READ_ONLY_SERVICES = (
-    "chatbot_server.py",
+    "investigation/assistant.py",
     "SCADAPROJECT/vision_web.py",
 )
 CONTROL_PATHS = ("/api/toggle", "/api/stress", "/api/reset")

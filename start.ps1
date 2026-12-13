@@ -15,9 +15,9 @@ if ($rabbit) {
     Write-Output "Then run the RabbitMQ 4.4.1 Windows installer from https://github.com/rabbitmq/rabbitmq-server/releases/download/v4.4.1/rabbitmq-server-4.4.1.exe"
 }
 
-Start-Process powershell -WorkingDirectory $root -ArgumentList "-NoExit", "-Command", "python -u server2.py"
+Start-Process powershell -WorkingDirectory $root -ArgumentList "-NoExit", "-Command", "python -u presentation/dashboard.py"
 Start-Process powershell -WorkingDirectory $vision -ArgumentList "-NoExit", "-Command", ".\.venv\Scripts\python.exe -u vision_web.py"
-Start-Process powershell -WorkingDirectory $root -ArgumentList "-NoExit", "-Command", "python -u chatbot_server.py"
+Start-Process powershell -WorkingDirectory $root -ArgumentList "-NoExit", "-Command", "python -u investigation/assistant.py"
 
 Write-Output "Dashboard: http://127.0.0.1:8000/"
 Write-Output "Face camera: http://127.0.0.1:8002/status"

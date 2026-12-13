@@ -1856,7 +1856,7 @@ canvas.spark{ width:100%; height:28px; display:block; }
           <button class="action-btn a2" id="qa-health"><span class="ic">✓</span> Health Check</button>
           <button class="action-btn a3" id="qa-alarms"><span class="ic">▲</span> Alarm Summary</button>
           <button class="action-btn a4" id="qa-report"><span class="ic">↓</span> Export Report</button>
-          <button class="action-btn a5" id="ov-assistant" type="button"><span class="ic">✦</span> Server AI Assistant</button>
+          <button class="action-btn a5" id="ov-assistant" type="button"><span class="ic">✦</span> AI investigation</button>
         </div>
       </div>
     </section>
@@ -2476,19 +2476,19 @@ canvas.spark{ width:100%; height:28px; display:block; }
 
 <aside class="chat-sidebar" id="chatSidebar" hidden>
   <div class="chat-sidebar-head">
-    <b>Operator chatbot</b>
+    <b>AI investigation</b>
     <div class="chat-sidebar-actions">
       <button class="btn sm" type="button" id="chatSidebarMax">Maximize</button>
       <button class="btn sm" type="button" id="chatSidebarClose">Close</button>
     </div>
   </div>
-  <iframe id="chatSidebarFrame" title="SCADA operator chatbot" src="about:blank"></iframe>
+  <iframe id="chatSidebarFrame" title="AI investigation" src="about:blank"></iframe>
 </aside>
 
 <!-- Static AI Q&A widget -->
 <div class="ai-widget collapsed" id="aiWidget">
   <div class="ai-widget-head" id="aiWidgetToggle">
-    <b>◆ Server AI Assistant</b>
+    <b>◆ AI investigation</b>
     <span class="btn sm" id="aiWidgetChevron">+</span>
   </div>
   <div class="ai-widget-body">

@@ -1,1 +1,1 @@
-"""Business logic layer. Sign-in and the control gate live in business_logic/access."""
+"""Business logic layer. Sign-in, the control gate, and face recognition live in access."""
